@@ -42,10 +42,11 @@ function headerRender(b, ctx) {
 }
 /* ---- 条目标题行（教育 / 工作 / 研究 / 项目 / 自定义经历型共用） ----
  * 右侧：[地点（仅合并模式）] | [时间前备注，如「独立完成」] | 时间，空的项跳过，全空时与原来一样输出空的 .dates。
- * 合并模式（settings.entryOneLine）：左侧写成「**主** | 次」——机构 | 职位、学校 | 学位专业、项目名 | 角色，
+ * 合并模式（按块类型分别开关，ctx.oneLine[type]）：左侧写成「**主** | 次」——机构 | 职位、学校 | 学位专业、项目名 | 角色，
  *   原来单独的第二行（机构 · 地点 / 角色）不再输出；主、次有一项为空时只显示另一项（加粗）。 */
-function entryHeadHTML(ctx, titleHTML, d) {
-  const right = [ctx.oneLine ? ctx.inline(d.location || '') : '', ctx.inline(String(d.dateNote || '').trim()), ctx.range(d.startDate, d.endDate, d.current)];
+function oneLineOf(b, ctx) { return !!(ctx.oneLine && ctx.oneLine[b.type]); }
+function entryHeadHTML(ctx, titleHTML, d, one) {
+  const right = [one ? ctx.inline(d.location || '') : '', ctx.inline(String(d.dateNote || '').trim()), ctx.range(d.startDate, d.endDate, d.current)];
   return '<div class="entry-head">' + titleHTML + '<div class="dates">' + right.filter(Boolean).join(' | ') + '</div></div>';
 }
 function mergedTitleHTML(mainHTML, subHTML, extraHTML) {
@@ -62,12 +63,13 @@ function educationRender(b, ctx) {
     : [d.degree, d.area ? 'in ' + d.area : ''].filter(Boolean).join(' ');
   const org = [d.institution, d.location].filter(Boolean).join(' · ');
   const hs = (d.highlights || []).filter(Boolean);
-  const title = ctx.oneLine
+  const one = oneLineOf(b, ctx);
+  const title = one
     ? mergedTitleHTML(d.institution ? ctx.inline(d.institution) : '', head ? ctx.inline(head) : '')
     : (head ? '<h3>' + ctx.inline(head) + '</h3>' : '');
   return '<div class="entry">'
-    + entryHeadHTML(ctx, title, d)
-    + (!ctx.oneLine && org ? '<div class="org">' + ctx.inline(org) + '</div>' : '')
+    + entryHeadHTML(ctx, title, d, one)
+    + (!one && org ? '<div class="org">' + ctx.inline(org) + '</div>' : '')
     + (d.score ? '<p class="score">GPA' + ctx.colon + ctx.inline(d.score) + '</p>' : '')
     + ((d.courses || []).length ? '<div class="tags-line">' + d.courses.map(c => '<span class="ptag">' + ctx.inline(c) + '</span>').join('') + '</div>' : '')
     + (hs.length ? '<ul>' + hs.map(h => '<li>' + ctx.inline(h) + '</li>').join('') + '</ul>' : '')
@@ -78,12 +80,13 @@ function experienceRender(b, ctx) {
   const org = [d.organization, d.location].filter(Boolean).join(' · ');
   const hs = (d.highlights || []).filter(Boolean);
   const link = d.url ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.url) + '</a>' : '';
-  const title = ctx.oneLine
+  const one = oneLineOf(b, ctx);
+  const title = one
     ? mergedTitleHTML(d.organization ? ctx.inline(d.organization) : '', d.position ? ctx.inline(d.position) : '', link ? '<span class="sep"> | </span><span class="role">' + link + '</span>' : '')
     : (d.position ? '<h3>' + ctx.inline(d.position) + '</h3>' : '');
   return '<div class="entry">'
-    + entryHeadHTML(ctx, title, d)
-    + (!ctx.oneLine && org ? '<div class="org">' + ctx.inline(org) + (link ? ' · ' + link : '') + '</div>' : '')
+    + entryHeadHTML(ctx, title, d, one)
+    + (!one && org ? '<div class="org">' + ctx.inline(org) + (link ? ' · ' + link : '') + '</div>' : '')
     + (d.summary ? '<p>' + ctx.inline(d.summary) + '</p>' : '')
     + (hs.length ? '<ul>' + hs.map(h => '<li>' + ctx.inline(h) + '</li>').join('') + '</ul>' : '')
     + '</div>';
@@ -92,12 +95,13 @@ function projectsRender(b, ctx) {
   const d = b.data, esc = ctx.esc;
   const hs = (d.highlights || []).filter(Boolean);
   const roles = (d.roles || []).length ? d.roles.map(ctx.inline).join(ctx.list) : '';
-  const title = ctx.oneLine
+  const one = oneLineOf(b, ctx);
+  const title = one
     ? mergedTitleHTML(d.name ? ctx.inline(d.name) : '', roles)
     : (d.name ? '<h3>' + ctx.inline(d.name) + '</h3>' : '');
   return '<div class="entry">'
-    + entryHeadHTML(ctx, title, d)
-    + (!ctx.oneLine && roles ? '<div class="org">' + roles + '</div>' : '')
+    + entryHeadHTML(ctx, title, d, one)
+    + (!one && roles ? '<div class="org">' + roles + '</div>' : '')
     + (d.description ? '<p>' + ctx.inline(d.description) + '</p>' : '')
     + (d.url ? '<div class="org"><a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.url) + '</a></div>' : '')
     + ((d.keywords || []).length ? '<div class="tags-line">' + d.keywords.map(k => '<span class="ptag">' + ctx.inline(k) + '</span>').join('') + '</div>' : '')

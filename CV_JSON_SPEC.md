@@ -60,7 +60,7 @@
 | `showContactIcons` | boolean | 默认 `true` | `false` 时联系方式与链接前不显示图标（链接仍显示文字） |
 | `accentDivider` | boolean | 默认 `false` | `true` 时小节标题下的分隔线用主题色（默认浅灰） |
 | `skillsTwoColumns` | boolean | 默认 `false` | `true` 时技能行两两并排（每个 `skills` 块是一行）；内容长的行会在半栏内折行 |
-| `entryOneLine` | boolean | 默认 `false` | `true` 时条目标题合并为一行：工作 / 研究 / 自定义经历型为「**机构** \| 职位」，教育为「**学校** \| 学位 专业」，项目为「**项目名** \| 角色」；原来的第二行（机构 · 地点 / 角色）不再单独显示，地点移到右侧，顺序为「地点 \| 时间前备注 \| 时间」 |
+| `oneLineEducation` / `oneLineWork` / `oneLineResearch` / `oneLineProjects` / `oneLineCustom` | boolean | 默认均为 `false` | 按块类型分别把条目标题合并为一行：教育「**学校** \| 学位 专业」，工作 / 研究 / 自定义经历型「**机构** \| 职位」，项目「**项目名** \| 角色」。合并的类型不再单独显示第二行（机构 · 地点 / 角色），地点移到右侧，顺序为「地点 \| 时间前备注 \| 时间」。旧数据里的 `entryOneLine: true` 读入时换算成这五项全开 |
 
 - 非法取值（未知选项、非布尔）按默认处理。编辑器里改回默认值时会删掉该键，导出的 JSON 只保留改过的项。
 

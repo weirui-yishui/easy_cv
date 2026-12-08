@@ -94,6 +94,7 @@ function importJSONFile(file) {
       for (const b of state.blocks) migrateBlock(b);
       state.meta = state.meta || { dateFormat: 'MMM YYYY' };
       state.theme = THEMES[state.theme] ? state.theme : 'classic';
+      migrateSettings(state);
       if (!isValidHex(state.accent)) state.accent = DEFAULT_ACCENT;
       store.setState(state);
       // 导入新文件后清掉旧保存句柄：Ctrl+S 不再写回老文件，而是「另存为」（建议用导入的文件名）

@@ -110,7 +110,12 @@ const TOGGLE_SETTINGS = [
   { key: 'showContactIcons', label: '联系方式与链接显示图标', def: true,  cls: 'no-contact-icons' },
   { key: 'accentDivider',    label: '小节分隔线用主题色',     def: false, cls: 'accent-divider' },
   { key: 'skillsTwoColumns', label: '技能分两栏排列',         def: false, cls: 'skills-2col' },
-  { key: 'entryOneLine',     label: '条目标题合并为一行（机构 | 职位，地点移到时间前）', def: false, cls: null },
+  // 条目标题合并为一行：按块类型分别开关（「**主** | 次」，地点移到时间前）
+  { key: 'oneLineEducation', label: '教育经历（学校 | 学位 专业）',  def: false, cls: null },
+  { key: 'oneLineWork',      label: '工作经历（公司 | 职位）',        def: false, cls: null },
+  { key: 'oneLineResearch',  label: '研究经历（机构 | 职位）',        def: false, cls: null },
+  { key: 'oneLineProjects',  label: '项目经历（项目名 | 角色）',      def: false, cls: null },
+  { key: 'oneLineCustom',    label: '自定义 · 经历型（机构 | 职位）', def: false, cls: null },
   { key: 'pagedPreview',        label: '分页预览', def: false, cls: 'paged' },
   { key: 'repeatSectionTitles', label: '跨页重复小节标题',     def: false, cls: null },
   { key: 'showPageNumbers',     label: '打印页码',                                     def: true,  cls: null }
@@ -123,7 +128,8 @@ const PANEL_LAYOUT = [
   { title: '页边距',                keys: ['marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'marginMode', '@pageMargins'] },
   { title: '页面',                  keys: ['pageSize', 'pagedPreview', 'repeatSectionTitles', 'showPageNumbers', 'pageNumberPosition', 'pageNumberFormat', '@fitPages'] },
   { title: '头部',                  keys: ['headerAlign', 'photoWidth', 'photoRatio', 'photoOffsetX', 'photoOffsetY'] },
-  { title: '样式',                  keys: ['bulletStyle', 'showContactIcons', 'accentDivider', 'skillsTwoColumns', 'entryOneLine'] }
+  { title: '样式',                  keys: ['bulletStyle', 'showContactIcons', 'accentDivider', 'skillsTwoColumns'] },
+  { title: '条目标题合并为一行（地点移到时间前）', keys: ['oneLineEducation', 'oneLineWork', 'oneLineResearch', 'oneLineProjects', 'oneLineCustom'] }
 ];
 const hasOwnKey = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function isChoiceSetting(key) { return hasOwnKey(CHOICE_SETTINGS, key); }
@@ -235,4 +241,19 @@ function pageCSS(settings) {
     parts.push('@bottom-' + (pos || 'center') + ' { content: ' + content + '; color: #666; font-size: 9pt; }');
   }
   return parts.length ? '@page { ' + parts.join(' ') + ' }' : '';
+}
+
+// 哪些块类型的条目标题合并为一行：{ education: true, ... }
+const ONE_LINE_KEYS = { education: 'oneLineEducation', work: 'oneLineWork', research: 'oneLineResearch', projects: 'oneLineProjects', custom: 'oneLineCustom' };
+function oneLineMap(settings) {
+  const m = {};
+  for (const t of Object.keys(ONE_LINE_KEYS)) m[t] = toggleValue(settings, ONE_LINE_KEYS[t]);
+  return m;
+}
+// 读入旧数据：早先的总开关 entryOneLine: true 换算成各类型全开（已单独设过的类型不覆盖）
+function migrateSettings(state) {
+  const s = state && state.settings;
+  if (!s || typeof s !== 'object' || !('entryOneLine' in s)) return;
+  if (s.entryOneLine === true) for (const k of Object.values(ONE_LINE_KEYS)) if (typeof s[k] !== 'boolean') s[k] = true;
+  delete s.entryOneLine;
 }

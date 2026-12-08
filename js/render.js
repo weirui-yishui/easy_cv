@@ -50,6 +50,7 @@ function renderPreview(state, opts) {
     range: (s, e, c) => rangeText(s, e, c, fmt, lang),
     lang,
     meta: state.meta,
+    oneLine: toggleValue(state.settings, 'entryOneLine'),   // 条目标题合并为一行
     colon: zh ? '：' : ': ',   // 冒号（中/英）
     list: zh ? '，' : ', '     // 列表分隔符（中/英）
   };

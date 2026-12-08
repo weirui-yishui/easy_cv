@@ -240,6 +240,10 @@ body {
 .page .entry-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
 .page .entry h3 { font-size: calc(var(--fs-base) * var(--s-entry)); color: #111; display: inline; }
 .page .entry .org { font-size: calc(var(--fs-base) * 9.5 / 10.5); color: #444; }
+/* 条目标题合并为一行：**主** | 次，次项与主项同字号、不加粗 */
+.page .entry-title { font-size: calc(var(--fs-base) * var(--s-entry)); color: #111; min-width: 0; }
+.page .entry-title .sep { color: #999; }
+.page .entry-title .role a { color: inherit; }
 .page .dates { font-size: calc(var(--fs-base) * 9.5 / 10.5); color: #555; white-space: nowrap; }
 .page .entry p { margin: 2px 0; font-size: calc(var(--fs-base) * var(--s-body)); }
 .page .score { font-size: calc(var(--fs-base) * 9.5 / 10.5); color: #444; }

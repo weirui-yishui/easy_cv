@@ -110,6 +110,7 @@ const TOGGLE_SETTINGS = [
   { key: 'showContactIcons', label: '联系方式与链接显示图标', def: true,  cls: 'no-contact-icons' },
   { key: 'accentDivider',    label: '小节分隔线用主题色',     def: false, cls: 'accent-divider' },
   { key: 'skillsTwoColumns', label: '技能分两栏排列',         def: false, cls: 'skills-2col' },
+  { key: 'entryOneLine',     label: '条目标题合并为一行（机构 | 职位，地点移到时间前）', def: false, cls: null },
   { key: 'pagedPreview',        label: '分页预览', def: false, cls: 'paged' },
   { key: 'repeatSectionTitles', label: '跨页重复小节标题',     def: false, cls: null },
   { key: 'showPageNumbers',     label: '打印页码',                                     def: true,  cls: null }
@@ -122,7 +123,7 @@ const PANEL_LAYOUT = [
   { title: '页边距',                keys: ['marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'marginMode', '@pageMargins'] },
   { title: '页面',                  keys: ['pageSize', 'pagedPreview', 'repeatSectionTitles', 'showPageNumbers', 'pageNumberPosition', 'pageNumberFormat', '@fitPages'] },
   { title: '头部',                  keys: ['headerAlign', 'photoWidth', 'photoRatio', 'photoOffsetX', 'photoOffsetY'] },
-  { title: '样式',                  keys: ['bulletStyle', 'showContactIcons', 'accentDivider', 'skillsTwoColumns'] }
+  { title: '样式',                  keys: ['bulletStyle', 'showContactIcons', 'accentDivider', 'skillsTwoColumns', 'entryOneLine'] }
 ];
 const hasOwnKey = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function isChoiceSetting(key) { return hasOwnKey(CHOICE_SETTINGS, key); }

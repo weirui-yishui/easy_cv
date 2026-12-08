@@ -742,6 +742,38 @@ const tests = `
   assert(headerRender({ data: { name: 'A', showPhoto: true, photo: '' } }, tctx) === hNo, '照片设置不影响头部 HTML');
   store.resetSettings();
 
+  // 24. 时间前备注（dateNote）与「条目标题合并为一行」（entryOneLine）
+  const zc = Object.assign({}, zhCtx, { range: (s, e, c) => rangeText(s, e, c, 'YYYY.MM', 'zh') });
+  const oc = Object.assign({}, zc, { oneLine: true });
+  const exD = { position: '助理研究员', organization: 'XX 实验室', location: '北京', startDate: '2026-03', endDate: '2026-06', highlights: ['a'] };
+  // 默认：输出与加这个功能之前逐字节一致
+  assert(experienceRender({ data: exD }, zc) === '<div class="entry"><div class="entry-head"><h3>助理研究员</h3><div class="dates">2026.03 – 2026.06</div></div><div class="org">XX 实验室 · 北京</div><ul><li>a</li></ul></div>', '未填备注、未合并：输出不变');
+  assert(experienceRender({ data: Object.assign({}, exD, { dateNote: ' 独立完成 ' }) }, zc).includes('<div class="dates">独立完成 | 2026.03 – 2026.06</div>'), '备注写在时间前，用 | 分隔');
+  assert(experienceRender({ data: { dateNote: '独立完成' } }, zc).includes('<div class="dates">独立完成</div>'), '没有时间时只显示备注');
+  assert(experienceRender({ data: { dateNote: '<b>x</b>' } }, zc).includes('&lt;b&gt;x&lt;/b&gt;'), '备注被转义');
+  // 合并：机构 | 职位，地点移到右侧
+  const m1 = experienceRender({ data: Object.assign({}, exD, { dateNote: '独立完成' }) }, oc);
+  assert(m1.includes('<div class="entry-title"><h3>XX 实验室</h3><span class="sep"> | </span><span class="role">助理研究员</span></div>'), '合并：**机构** | 职位');
+  assert(m1.includes('<div class="dates">北京 | 独立完成 | 2026.03 – 2026.06</div>') && !m1.includes('class="org"'), '合并：地点 | 备注 | 时间，不再输出机构行');
+  assert(experienceRender({ data: { position: '研究助理' } }, oc).includes('<h3>研究助理</h3>') && !experienceRender({ data: { position: '研究助理' } }, oc).includes('sep'), '没有机构：只显示职位（加粗）');
+  assert(experienceRender({ data: { organization: 'Lab' } }, oc).includes('<div class="entry-title"><h3>Lab</h3></div>'), '没有职位：只显示机构');
+  assert(experienceRender({ data: { organization: 'Lab', position: 'RA', url: 'https://x.y' } }, oc).includes('<span class="role">RA</span><span class="sep"> | </span><span class="role"><a href="https://x.y"'), '合并时链接接在标题行末尾');
+  // 教育 / 项目
+  const e1 = educationRender({ data: { institution: '清华大学', degree: '硕士', area: '资产评估', location: '北京', startDate: '2024-09', endDate: '2026-06', score: '4.0' } }, oc);
+  assert(e1.includes('<h3>清华大学</h3><span class="sep"> | </span><span class="role">硕士 资产评估</span>') && e1.includes('<div class="dates">北京 | 2024.09 – 2026.06</div>') && e1.includes('GPA：4.0') && !e1.includes('class="org"'), '教育合并：**学校** | 学位 专业，GPA 保留');
+  const p1 = projectsRender({ data: { name: '估值系统', roles: ['负责人', '开发'], dateNote: '独立完成', startDate: '2025-01' } }, oc);
+  assert(p1.includes('<h3>估值系统</h3><span class="sep"> | </span><span class="role">负责人，开发</span>') && p1.includes('独立完成 | 2025.01') && !p1.includes('class="org"'), '项目合并：**项目名** | 角色');
+  // 设置开关与字段
+  store.setState(deepClone(SAMPLE));
+  store.setSetting('entryOneLine', true);
+  assert(els['#preview-pane'].innerHTML.includes('<span class="sep"> | </span>'), '开关打开 → 预览合并');
+  store.resetSettings();
+  assert(!els['#preview-pane'].innerHTML.includes('entry-title'), '恢复默认 → 分两行');
+  for (const t of ['education', 'work', 'research', 'projects', 'custom']) {
+    assert(BLOCK_TYPES[t].defaults().dateNote === '' && BLOCK_TYPES[t].fields.some(f => f.key === 'dateNote'), t + ' 有时间前备注字段');
+  }
+  assert(convertBlockData({ type: 'work', data: { position: 'P', dateNote: '独立完成' } }, 'education').dateNote === '独立完成', '转换类型保留备注');
+
   console.log('ALL SMOKE TESTS PASSED ✅  (' + store.state.blocks.length + ' blocks)');
 })().catch(e => { console.error('FAIL ❌'); console.error(e.stack || e); process.exit(1); });
 `;

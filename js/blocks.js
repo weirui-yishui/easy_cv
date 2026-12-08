@@ -40,6 +40,20 @@ function headerRender(b, ctx) {
     + photo
     + '</header>';
 }
+/* ---- 条目标题行（教育 / 工作 / 研究 / 项目 / 自定义经历型共用） ----
+ * 右侧：[地点（仅合并模式）] | [时间前备注，如「独立完成」] | 时间，空的项跳过，全空时与原来一样输出空的 .dates。
+ * 合并模式（settings.entryOneLine）：左侧写成「**主** | 次」——机构 | 职位、学校 | 学位专业、项目名 | 角色，
+ *   原来单独的第二行（机构 · 地点 / 角色）不再输出；主、次有一项为空时只显示另一项（加粗）。 */
+function entryHeadHTML(ctx, titleHTML, d) {
+  const right = [ctx.oneLine ? ctx.inline(d.location || '') : '', ctx.inline(String(d.dateNote || '').trim()), ctx.range(d.startDate, d.endDate, d.current)];
+  return '<div class="entry-head">' + titleHTML + '<div class="dates">' + right.filter(Boolean).join(' | ') + '</div></div>';
+}
+function mergedTitleHTML(mainHTML, subHTML, extraHTML) {
+  if (!mainHTML) return subHTML ? '<h3>' + subHTML + '</h3>' + (extraHTML || '') : (extraHTML || '');
+  return '<div class="entry-title"><h3>' + mainHTML + '</h3>'
+    + (subHTML ? '<span class="sep"> | </span><span class="role">' + subHTML + '</span>' : '')
+    + (extraHTML || '') + '</div>';
+}
 function educationRender(b, ctx) {
   const d = b.data;   // 本函数所有字段都是显示文字，统一走 ctx.inline（内含转义）
   // 英文用 "PhD in Mechanical Engineering"；中文不用 in，直接拼接
@@ -48,12 +62,12 @@ function educationRender(b, ctx) {
     : [d.degree, d.area ? 'in ' + d.area : ''].filter(Boolean).join(' ');
   const org = [d.institution, d.location].filter(Boolean).join(' · ');
   const hs = (d.highlights || []).filter(Boolean);
+  const title = ctx.oneLine
+    ? mergedTitleHTML(d.institution ? ctx.inline(d.institution) : '', head ? ctx.inline(head) : '')
+    : (head ? '<h3>' + ctx.inline(head) + '</h3>' : '');
   return '<div class="entry">'
-    + '<div class="entry-head">'
-    + (head ? '<h3>' + ctx.inline(head) + '</h3>' : '')
-    + '<div class="dates">' + ctx.range(d.startDate, d.endDate, d.current) + '</div>'
-    + '</div>'
-    + (org ? '<div class="org">' + ctx.inline(org) + '</div>' : '')
+    + entryHeadHTML(ctx, title, d)
+    + (!ctx.oneLine && org ? '<div class="org">' + ctx.inline(org) + '</div>' : '')
     + (d.score ? '<p class="score">GPA' + ctx.colon + ctx.inline(d.score) + '</p>' : '')
     + ((d.courses || []).length ? '<div class="tags-line">' + d.courses.map(c => '<span class="ptag">' + ctx.inline(c) + '</span>').join('') + '</div>' : '')
     + (hs.length ? '<ul>' + hs.map(h => '<li>' + ctx.inline(h) + '</li>').join('') + '</ul>' : '')
@@ -63,12 +77,13 @@ function experienceRender(b, ctx) {
   const d = b.data, esc = ctx.esc;
   const org = [d.organization, d.location].filter(Boolean).join(' · ');
   const hs = (d.highlights || []).filter(Boolean);
+  const link = d.url ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.url) + '</a>' : '';
+  const title = ctx.oneLine
+    ? mergedTitleHTML(d.organization ? ctx.inline(d.organization) : '', d.position ? ctx.inline(d.position) : '', link ? '<span class="sep"> | </span><span class="role">' + link + '</span>' : '')
+    : (d.position ? '<h3>' + ctx.inline(d.position) + '</h3>' : '');
   return '<div class="entry">'
-    + '<div class="entry-head">'
-    + (d.position ? '<h3>' + ctx.inline(d.position) + '</h3>' : '')
-    + '<div class="dates">' + ctx.range(d.startDate, d.endDate, d.current) + '</div>'
-    + '</div>'
-    + (org ? '<div class="org">' + ctx.inline(org) + (d.url ? ' · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.url) + '</a>' : '') + '</div>' : '')
+    + entryHeadHTML(ctx, title, d)
+    + (!ctx.oneLine && org ? '<div class="org">' + ctx.inline(org) + (link ? ' · ' + link : '') + '</div>' : '')
     + (d.summary ? '<p>' + ctx.inline(d.summary) + '</p>' : '')
     + (hs.length ? '<ul>' + hs.map(h => '<li>' + ctx.inline(h) + '</li>').join('') + '</ul>' : '')
     + '</div>';
@@ -76,12 +91,13 @@ function experienceRender(b, ctx) {
 function projectsRender(b, ctx) {
   const d = b.data, esc = ctx.esc;
   const hs = (d.highlights || []).filter(Boolean);
+  const roles = (d.roles || []).length ? d.roles.map(ctx.inline).join(ctx.list) : '';
+  const title = ctx.oneLine
+    ? mergedTitleHTML(d.name ? ctx.inline(d.name) : '', roles)
+    : (d.name ? '<h3>' + ctx.inline(d.name) + '</h3>' : '');
   return '<div class="entry">'
-    + '<div class="entry-head">'
-    + (d.name ? '<h3>' + ctx.inline(d.name) + '</h3>' : '')
-    + '<div class="dates">' + ctx.range(d.startDate, d.endDate, d.current) + '</div>'
-    + '</div>'
-    + ((d.roles || []).length ? '<div class="org">' + d.roles.map(ctx.inline).join(ctx.list) + '</div>' : '')
+    + entryHeadHTML(ctx, title, d)
+    + (!ctx.oneLine && roles ? '<div class="org">' + roles + '</div>' : '')
     + (d.description ? '<p>' + ctx.inline(d.description) + '</p>' : '')
     + (d.url ? '<div class="org"><a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.url) + '</a></div>' : '')
     + ((d.keywords || []).length ? '<div class="tags-line">' + d.keywords.map(k => '<span class="ptag">' + ctx.inline(k) + '</span>').join('') + '</div>' : '')
@@ -138,7 +154,7 @@ const BLOCK_TYPES = {
   },
   education: {
     key: 'education', label: '教育经历', icon: 'education', sectionTitle: 'Education',
-    defaults: () => ({ institution: '', location: '', degree: '', area: '', startDate: '', endDate: '', current: false, score: '', courses: [], highlights: [] }),
+    defaults: () => ({ dateNote: '', institution: '', location: '', degree: '', area: '', startDate: '', endDate: '', current: false, score: '', courses: [], highlights: [] }),
     fields: [
       { key: 'institution', label: '学校', type: 'text' },
       { key: 'degree', label: '学位', type: 'text' },
@@ -147,6 +163,7 @@ const BLOCK_TYPES = {
       { key: 'startDate', label: '开始', type: 'month', inline: true },
       { key: 'endDate', label: '结束', type: 'month', inline: true },
       { key: 'current', label: '在读中', type: 'checkbox' },
+      { key: 'dateNote', label: '时间前备注（如 独立完成，显示为「独立完成 | 时间」）', type: 'text' },
       { key: 'score', label: 'GPA / 成绩', type: 'text' },
       { key: 'courses', label: '课程（每行一门）', type: 'bullets' },
       { key: 'highlights', label: '亮点', type: 'bullets' }
@@ -155,7 +172,7 @@ const BLOCK_TYPES = {
   },
   work: {
     key: 'work', label: '工作经历', icon: 'briefcase', sectionTitle: 'Work Experience',
-    defaults: () => ({ organization: '', position: '', location: '', startDate: '', endDate: '', current: false, summary: '', highlights: [], url: '' }),
+    defaults: () => ({ dateNote: '', organization: '', position: '', location: '', startDate: '', endDate: '', current: false, summary: '', highlights: [], url: '' }),
     fields: [
       { key: 'position', label: '职位', type: 'text' },
       { key: 'organization', label: '公司 / 机构', type: 'text' },
@@ -163,6 +180,7 @@ const BLOCK_TYPES = {
       { key: 'startDate', label: '开始', type: 'month', inline: true },
       { key: 'endDate', label: '结束', type: 'month', inline: true },
       { key: 'current', label: '至今在职', type: 'checkbox' },
+      { key: 'dateNote', label: '时间前备注（如 独立完成，显示为「独立完成 | 时间」）', type: 'text' },
       { key: 'url', label: '链接', type: 'url' },
       { key: 'summary', label: '概述', type: 'textarea' },
       { key: 'highlights', label: '职责 / 成果', type: 'bullets' }
@@ -171,7 +189,7 @@ const BLOCK_TYPES = {
   },
   research: {
     key: 'research', label: '研究经历', icon: 'flask', sectionTitle: 'Research Experience',
-    defaults: () => ({ organization: '', position: '', location: '', startDate: '', endDate: '', current: false, summary: '', highlights: [], url: '' }),
+    defaults: () => ({ dateNote: '', organization: '', position: '', location: '', startDate: '', endDate: '', current: false, summary: '', highlights: [], url: '' }),
     fields: [
       { key: 'position', label: '职位 / 项目', type: 'text' },
       { key: 'organization', label: '机构 / 实验室', type: 'text' },
@@ -179,6 +197,7 @@ const BLOCK_TYPES = {
       { key: 'startDate', label: '开始', type: 'month', inline: true },
       { key: 'endDate', label: '结束', type: 'month', inline: true },
       { key: 'current', label: '至今', type: 'checkbox' },
+      { key: 'dateNote', label: '时间前备注（如 独立完成，显示为「独立完成 | 时间」）', type: 'text' },
       { key: 'url', label: '链接', type: 'url' },
       { key: 'summary', label: '概述', type: 'textarea' },
       { key: 'highlights', label: '职责 / 成果', type: 'bullets' }
@@ -187,13 +206,14 @@ const BLOCK_TYPES = {
   },
   projects: {
     key: 'projects', label: '项目经历', icon: 'folder', sectionTitle: 'Projects',
-    defaults: () => ({ name: '', url: '', description: '', startDate: '', endDate: '', current: false, keywords: [], roles: [], highlights: [] }),
+    defaults: () => ({ dateNote: '', name: '', url: '', description: '', startDate: '', endDate: '', current: false, keywords: [], roles: [], highlights: [] }),
     fields: [
       { key: 'name', label: '项目名', type: 'text' },
       { key: 'url', label: '链接', type: 'url' },
       { key: 'startDate', label: '开始', type: 'month', inline: true },
       { key: 'endDate', label: '结束', type: 'month', inline: true },
       { key: 'current', label: '进行中', type: 'checkbox' },
+      { key: 'dateNote', label: '时间前备注（如 独立完成，显示为「独立完成 | 时间」）', type: 'text' },
       { key: 'roles', label: '角色（回车添加）', type: 'tags' },
       { key: 'description', label: '描述', type: 'textarea' },
       { key: 'keywords', label: '关键词', type: 'tags' },
@@ -212,7 +232,7 @@ const BLOCK_TYPES = {
   },
   custom: {
     key: 'custom', label: '自定义', icon: 'grid', sectionTitle: null,
-    defaults: () => ({ title: '', layout: 'entry', position: '', organization: '', location: '', startDate: '', endDate: '', current: false, url: '', summary: '', highlights: [], items: [], content: '' }),
+    defaults: () => ({ dateNote: '', title: '', layout: 'entry', position: '', organization: '', location: '', startDate: '', endDate: '', current: false, url: '', summary: '', highlights: [], items: [], content: '' }),
     // 编辑器按版式显示不同字段（renderFields 优先用 fieldsFor）
     fieldsFor(b) {
       const head = this.fields.slice(0, 2);
@@ -230,6 +250,7 @@ const BLOCK_TYPES = {
       { key: 'startDate', label: '开始', type: 'month', inline: true },
       { key: 'endDate', label: '结束', type: 'month', inline: true },
       { key: 'current', label: '至今', type: 'checkbox' },
+      { key: 'dateNote', label: '时间前备注（如 独立完成，显示为「独立完成 | 时间」）', type: 'text' },
       { key: 'url', label: '链接', type: 'url' },
       { key: 'summary', label: '概述', type: 'textarea' },
       { key: 'highlights', label: '职责 / 成果', type: 'bullets' }

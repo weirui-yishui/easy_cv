@@ -43,6 +43,8 @@ Easy CV 的 JSON 格式由项目根目录的 **`CV_JSON_SPEC.md`** 权威定义�
      - 有职位 / 机构 / 时间的（实习、校园经历、志愿服务、获奖、教学）→ `layout: "entry"`，复用 experience 字段（`position`/`organization`/`startDate`/`highlights`）
      - 一条一条的短条目（论文、证书、语言、兴趣）→ `layout: "list"`，内容放 `items` 字符串数组
      - 大段文字（自我评价、个人陈述）→ `layout: "text"`，内容放 `content`，换行分段
+   - 源简历时间旁边的说明（如「独立完成 | 2026.03」里的「独立完成」）放进该条目的 `dateNote`，不要拼进职位或时间
+   - 源简历把机构和职位写在同一行（如「**XX 实验室** | 助理研究员」）时，照常拆进 `organization` / `position`，再设 `settings.entryOneLine: true` 还原这种排法（教育的「学校 | 学位 专业」、项目的「项目名 | 角色」同理）
    - 中文简历的「项目」栏目对应 `projects` 块（中文小节标题显示为「项目经历」）；源简历里的小节叫法和默认标题不同（如「教育背景」）时，可写进 `meta.sectionTitles`
 5. **生成 JSON 文件**：顶层为
    ```json

@@ -60,6 +60,7 @@
 | `showContactIcons` | boolean | 默认 `true` | `false` 时联系方式与链接前不显示图标（链接仍显示文字） |
 | `accentDivider` | boolean | 默认 `false` | `true` 时小节标题下的分隔线用主题色（默认浅灰） |
 | `skillsTwoColumns` | boolean | 默认 `false` | `true` 时技能行两两并排（每个 `skills` 块是一行）；内容长的行会在半栏内折行 |
+| `entryOneLine` | boolean | 默认 `false` | `true` 时条目标题合并为一行：工作 / 研究 / 自定义经历型为「**机构** \| 职位」，教育为「**学校** \| 学位 专业」，项目为「**项目名** \| 角色」；原来的第二行（机构 · 地点 / 角色）不再单独显示，地点移到右侧，顺序为「地点 \| 时间前备注 \| 时间」 |
 
 - 非法取值（未知选项、非布尔）按默认处理。编辑器里改回默认值时会删掉该键，导出的 JSON 只保留改过的项。
 
@@ -208,6 +209,7 @@
 | `startDate` | month | 开始 |
 | `endDate` | month | 结束；`current=true` 时应为空 |
 | `current` | checkbox | 在读中 |
+| `dateNote` | text | 可选，时间前备注，如 `"独立完成"`，显示为「独立完成 \| 2026.03 – 2026.06」；空则不显示 |
 | `score` | text | GPA/成绩，可选 |
 | `courses` | list | 课程列表（编辑器里每行一门，可编辑） |
 | `highlights` | bullets | 亮点 |
@@ -226,6 +228,7 @@
 | `startDate` | month | 开始 |
 | `endDate` | month | 结束；`current=true` 时为空 |
 | `current` | checkbox | 至今 |
+| `dateNote` | text | 可选，时间前备注，如 `"独立完成"`，显示为「独立完成 \| 2026.03 – 2026.06」；空则不显示 |
 | `url` | text | 链接，可选 |
 | `summary` | textarea | 概述 |
 | `highlights` | bullets | 职责/成果，每项一条 |
@@ -240,6 +243,7 @@
 | `startDate` | month | 开始 |
 | `endDate` | month | 结束；`current=true` 时为空 |
 | `current` | checkbox | 进行中 |
+| `dateNote` | text | 可选，时间前备注，如 `"独立完成"`，显示为「独立完成 \| 2026.03 – 2026.06」；空则不显示 |
 | `roles` | tags | 角色 |
 | `keywords` | tags | 关键词 |
 | `highlights` | bullets | 亮点 |
@@ -259,7 +263,7 @@
 |---|---|---|
 | `title` | text | 小节标题 |
 | `layout` | select | `entry`（经历型，默认；缺省也按 entry）/ `list`（列表型）/ `text`（段落型） |
-| `position` … `highlights` | — | `layout: "entry"` 时使用，字段与 `work`/`research` 完全相同，见 §3.3 |
+| `position` … `highlights`、`dateNote` | — | `layout: "entry"` 时使用，字段与 `work`/`research` 完全相同，见 §3.3 |
 | `items` | list | `layout: "list"` 时使用：字符串数组，每项渲染为一条要点（如证书、语言、论文） |
 | `content` | textarea | `layout: "text"` 时使用：大段文字，换行即分段（如自我评价） |
 
